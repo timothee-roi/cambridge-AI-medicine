@@ -27,62 +27,63 @@
 
 \title{\textbf{Benchmarking next-visit diagnosis prediction for rare labels on MIMIC-IV}\\[4pt]
 \large Classic, Transformer, knowledge-based, looped and adaptive-depth models under one protocol}
-% Co-authors to be confirmed: P. Li\`o, A. Dussolle, C. d'Ercoli, C. Bernard, A. Popescu.
 \author{Timoth\'ee Roina\\
-\small Pietro Li\`o group, Department of Computer Science and Technology, University of Cambridge}
-\date{November 2026}
+\small Department of Computer Science and Technology, University of Cambridge}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Models that predict the diagnoses of a patient's next hospital admission are much weaker on rare labels than on
-frequent ones, and each new method reports its gains under its own preprocessing, label space, frequency groups
-and training protocol. Before proposing yet another architecture for rare diseases, we need to know where the
-existing ones stand on equal terms. We therefore benchmark 19 models on MIMIC-IV under a single protocol, with two
-seeds each: simple baselines (label prior, bag of codes), recurrent models (GRU, RETAIN), the Transformer backbone
-shared by recent concept encoders and three of its variants (visit positions, cross-modality attention, logit
-adjustment), ontology-based embeddings (GRAM), deeper Transformers, and looped Transformers with and without
-adaptive depth. For looped models we
-compare, at equal parameters and equal compute, a \emph{layer loop} (each layer repeated before the next) with a
-\emph{model loop} (the whole stack repeated). Building the benchmark required three corrections that change the
-numbers reported in the literature and in our own earlier work: the code mapping used by our preprocessing and by
-MedCo mislabels 10.7\% of ICD-10 diagnosis rows (for instance, essential hypertension becomes a hypertensive
-complication), the frequency groups used by MedCo's evaluation are not equal-size quartiles, and only 37\% of the
-rare diseases listed in the Mondo ontology can be expressed in the CCS label space at all. On the corrected labels,
-the Transformer backbone (sample-AUPRC 0.489; 0.323 on the rarest quartile of labels) is outperformed by a
-bag-of-codes MLP (0.520; 0.349) and a GRU (0.515; 0.350). The largest gain on rare labels comes from a simple fix:
-giving the Transformer visit positions and reading the patient out at the last visit raises label-AUPRC on the rarest
-quartile from 0.087 to 0.107. Deeper, looped and adaptive-depth Transformers improve overall performance by at most
-about one point and leave rare labels unchanged; layer and model loops are indistinguishable, and confidence-based
-adaptive exit saves 17--43\% of the computation but makes samples with rare targets exit earlier, not later.
+Models that predict the diagnoses of a patient's next hospital admission work much worse on rare labels than on
+frequent ones. Published methods are also hard to compare, because each paper uses its own preprocessing, label
+space, frequency groups and training protocol. Before proposing a new architecture for rare diseases, we need to
+know where existing models stand on equal terms. We therefore benchmark 19 models on MIMIC-IV under a single
+protocol, with at least two seeds each. They include simple baselines (label prior, bag of codes), recurrent models
+(GRU, RETAIN), the Transformer backbone used by recent concept encoders and three variants of it (visit positions,
+cross-modality attention, logit adjustment), ontology-based embeddings (GRAM), deeper Transformers, and looped
+Transformers with and without adaptive depth. For looped models, we compare a \emph{layer loop} (each layer
+repeated before the next) with a \emph{model loop} (the whole stack repeated), at equal parameters and equal compute.
+
+Building the benchmark required three corrections. First, 10.7\% of ICD-10 diagnosis rows have an ambiguous
+mapping to ICD-9, and the rule used in our preprocessing and in MedCo's released code gives some of them the wrong
+label: for example, essential hypertension becomes a hypertensive complication. Second, the frequency groups used
+in MedCo's evaluation are not equal-size quartiles. Third, only 37\% of the rare diseases listed in the Mondo
+ontology can be expressed in the CCS label space at all.
+
+On the corrected labels, a bag-of-codes MLP (sample-AUPRC 0.520; 0.349 on the rarest quartile of labels) and a GRU
+(0.515; 0.350) outperform the Transformer backbone (0.489; 0.323). The largest gain on rare labels comes from a
+simple change: giving the Transformer visit positions and predicting from the last visit raises label-AUPRC on the
+rarest quartile from 0.087 to 0.107. Deeper, looped and adaptive-depth Transformers improve overall performance by
+at most about one point and do not help rare labels. Layer and model loops perform the same. Confidence-based
+adaptive exit saves 17--43\% of the computation, but samples with rare targets exit earlier, not later.
 \end{abstract}
 
 \section{Introduction}
 
-Multi-label next-visit diagnosis prediction takes the coded history of a patient's first $k$ admissions
-(diagnoses, procedures and medications) and outputs a probability for every diagnosis label at admission $k+1$.
-Because each label is scored separately, the task makes the long tail visible. On MIMIC-IV, the most recent concept
-encoders report that the base Transformer reaches 46.80 AUPRC on their least frequent label group against 77.20 on
-the most frequent one; LINKO \citep{linko2025} raises the former to 49.61 and MedCo \citep{medco2026} to 52.01, but
-the difference between the two groups only moves from 30.40 to 29.18 points \citep[Table 1]{medco2026}.
+Next-visit diagnosis prediction takes the coded history of a patient's first $k$ admissions (diagnoses,
+procedures and medications) and predicts a probability for every diagnosis label at admission $k+1$. Each label
+is scored separately, so the task shows clearly how models handle the long tail of rare labels. On MIMIC-IV,
+recent concept encoders report that the base Transformer reaches 46.80 AUPRC on the least frequent label group
+and 77.20 on the most frequent one. LINKO \citep{linko2025} raises the first number to 49.61 and MedCo
+\citep{medco2026} to 52.01, but the gap between the two groups only shrinks from 30.40 to 29.18 points
+\citep[Table 1]{medco2026}.
 
-These comparisons are made within each paper. Across papers, the cohorts, the code mappings, the label spaces,
-the definition of frequency groups and the training budgets differ, and several of these choices interact with
-rarity: a different mapping changes which labels are rare, a different grouping changes what ``rare'' means in
-the metric. Meanwhile, model families that have not been evaluated on this task at all have appeared, in
-particular looped Transformers that reuse their layers to add computation without parameters
-\citep{dehghani2019universal,giannou2023looped,yang2024looped,geiping2025recurrent,zhu2025ouro} and can adapt their
-depth to the input \citep{graves2016act,banino2021pondernet,popescu2026adaptive}. Rare labels are a natural place
-to test whether extra, input-dependent computation helps.
+These comparisons are made within each paper. Across papers, the cohorts, code mappings, label spaces, frequency
+groups and training budgets all differ, and several of these choices interact with rarity. A different mapping
+changes which labels are rare; a different grouping changes what ``rare'' means in the metric. At the same time,
+some model families have never been evaluated on this task. Looped Transformers, for example, reuse their layers
+to add computation without adding parameters
+\citep{dehghani2019universal,giannou2023looped,yang2024looped,geiping2025recurrent,zhu2025ouro}, and they can
+adapt their depth to each input \citep{graves2016act,banino2021pondernet,popescu2026adaptive}. Rare labels are a
+natural place to test whether extra, input-dependent computation helps.
 
-Our position is simple: to improve rare-disease prediction we first need a benchmark in which every model is
-trained and evaluated in the same way, with the rare-label metrics stated precisely. This report describes such a
-benchmark (Sections~\ref{sec:design} and~\ref{sec:models}), its results (Section~\ref{sec:results}), and what a
-``rare'' label means in it (Section~\ref{sec:rare}). The main findings are that strong simple baselines are
-missing from the literature on this task, that information about visit order matters more for rare labels than any
-of the architectural additions we tested, and that extra or adaptive depth, looped or not, does not reach rare
-labels.
+Our position is simple: to improve rare-disease prediction, we first need a benchmark in which every model is
+trained and evaluated in the same way, with clear rare-label metrics. This report describes such a benchmark
+(Sections~\ref{sec:design} and~\ref{sec:models}), its results (Section~\ref{sec:results}), and what a ``rare''
+label means in it (Section~\ref{sec:rare}). We find three things. Strong simple baselines are missing from the
+literature on this task. Information about visit order matters more for rare labels than any of the
+architectural additions we tested. And extra or adaptive depth, looped or not, does not reach rare labels.
 
 \section{Benchmark design}\label{sec:design}
 
@@ -99,13 +100,6 @@ most specific level of the HCUP multi-level CCS \citep{hcup2015}. Procedures are
 categories and prescriptions (NDC) to ATC level~3, both through PyHealth \citep{yang2023pyhealth}. The input
 vocabularies contain 576 diagnosis, 230 procedure and 201 medication codes. An average admission carries
 11.7 diagnosis, 1.6 procedure and 18.1 medication codes.
-
-\paragraph{Codes.} ICD-10 codes (54.3\% of diagnosis rows) are converted to ICD-9 with the CMS General
-Equivalence Mappings \citep{cms2018gem} and ICD-9 diagnoses are mapped to the most specific level of the HCUP
-multi-level CCS \citep{hcup2015}. Procedures are mapped to CCS procedure categories and prescriptions (NDC) to ATC
-level~3, both through PyHealth \citep{yang2023pyhealth}. The input vocabularies contain 576 diagnosis, 230
-procedure and 201 medication codes; an average admission carries 11.7 diagnosis, 1.6 procedure and 18.1
-medication codes.
 
 \subsection{Labels and their correction}\label{sec:labelfix}
 
@@ -549,8 +543,8 @@ code (Notebook 9).}
 
 \paragraph{Visit complexity.} Admissions with a rare-disease code are more complex: under the strict definition
 they carry a median of 16 diagnosis codes (mean 17.1) against 10 (mean 11.4) for the others. Under sum pooling,
-a rare-disease code is therefore diluted more than an average code, which is the situation Hypothesis B
-describes.
+a rare-disease code is therefore diluted more than an average code: when a visit holds many codes, the signal
+of a single rare code is weaker.
 
 
 \section{Further data}\label{sec:data}
