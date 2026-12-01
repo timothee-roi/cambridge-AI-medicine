@@ -39,11 +39,11 @@
 Models that predict the diagnoses of a patient's next hospital admission are much weaker on rare labels than on
 frequent ones, and each new method reports its gains under its own preprocessing, label space, frequency groups
 and training protocol. Before proposing yet another architecture for rare diseases, we need to know where the
-existing ones stand on equal terms. We therefore benchmark 21 models on MIMIC-IV under a single protocol: simple
-baselines (label prior, bag of codes), recurrent models (GRU, RETAIN), the Transformer backbone shared by recent
-concept encoders and four of its variants (visit positions, attention pooling within visits, cross-modality
-attention, logit adjustment), knowledge-based embeddings (GRAM; text embeddings with retrieval of rare-disease
-knowledge), deeper Transformers, and looped Transformers with and without adaptive depth. For looped models we
+existing ones stand on equal terms. We therefore benchmark 19 models on MIMIC-IV under a single protocol, with two
+seeds each: simple baselines (label prior, bag of codes), recurrent models (GRU, RETAIN), the Transformer backbone
+shared by recent concept encoders and three of its variants (visit positions, cross-modality attention, logit
+adjustment), ontology-based embeddings (GRAM), deeper Transformers, and looped Transformers with and without
+adaptive depth. For looped models we
 compare, at equal parameters and equal compute, a \emph{layer loop} (each layer repeated before the next) with a
 \emph{model loop} (the whole stack repeated). Building the benchmark required three corrections that change the
 numbers reported in the literature and in our own earlier work: the code mapping used by our preprocessing and by
@@ -154,7 +154,7 @@ the corrected mapping (Notebook 9).}
 The benchmark therefore uses the corrected labels (\texttt{scripts/relabel\_gem.py}): cohort, visits, splits,
 history lengths, procedures and medications are unchanged, and only the diagnosis inputs and targets are
 recomputed, after which the label vocabulary and frequency strata are rebuilt with the original procedure. The
-MedCo backbone is also trained on the original labels to measure the effect of the correction.
+correction changes the diagnoses of 124,211 visits and the vocabulary from 572 to 570 labels.
 
 \subsection{Metrics and frequency groups}
 We report two kinds of AUPRC, which behave very differently on rare
@@ -187,8 +187,7 @@ The benchmark reports both definitions for every model.
 All models are trained with binary cross-entropy (or the model's own objective for adaptive depth and logit
 adjustment), Adam with learning rate $10^{-3}$, batch size 64, gradient clipping at 1.0, at most 50 epochs and early
 stopping on validation sample-AUPRC with patience 5, on one 10\,GB slice of an NVIDIA A100. Embedding dimension
-is 256 and dropout 0.5 throughout. Each configuration is run with three seeds (42, 123, 7); this version of the report has two seeds
-for most models (Section~\ref{sec:results}). We report means and standard deviations over seeds. About 700 test
+is 256 and dropout 0.5 throughout. Each configuration is run with seeds 42 and 123 (and 7 for the two baselines). We report means and standard deviations over seeds. About 700 test
 samples have a positive in the rarest quartile, so differences below one point should be treated as noise.
 
 \section{Models}\label{sec:models}
@@ -196,8 +195,9 @@ samples have a positive in the rarest quartile, so differences below one point s
 \begin{table}[H]
 \centering\footnotesize
 \input{tables/benchmark_models.tex}
-\caption{The 21 models of the benchmark. ``Block appl.'': number of Transformer block applications per modality
-(the compute of the Transformer part, at equal width).}
+\caption{Models of the benchmark. ``Block appl.'': number of Transformer block applications per modality (the
+compute of the Transformer part, at equal width). $^\dagger$Implemented but not evaluated in this report (see
+Section~\ref{sec:results}).}
 \label{tab:models}
 \end{table}
 
@@ -217,8 +217,8 @@ cross-entropy with Adam (learning rate $10^{-3}$, batch size 64, dropout 0.5), w
 sample-AUPRC. Two details of the PyHealth layer, shared with MedCo, are worth stating because they are easy to
 misread. The patient representation is the output at the \emph{first} visit position (\texttt{x[:, 0, :]}),
 not at the last visit; and the layer adds no positional encoding, so attention is bidirectional and blind to
-the order of visits beyond the identity of the first one. The model therefore cannot use recency, which is a
-limitation for a next-visit task and an obvious ablation for later work.
+the order of visits beyond the identity of the first one. The model therefore cannot use recency, a limitation
+for a next-visit task that the first variant below removes.
 
 
 Four variants change one element each: learned embeddings of the distance to the last visit with a readout at the
@@ -324,12 +324,13 @@ sample-AUPRC. Training was interrupted after epoch 7.}
 
 \subsection{Benchmark}
 
-Table~\ref{tab:bench} and Figure~\ref{fig:dots} report 19 of the 21 models on the corrected labels (570 labels,
-split into equal-size quartiles by the number of training samples that contain them). Each model was trained with seeds
-42 and 123; the label prior and the bag-of-codes model also with seed 7. The remaining runs (seed 7 for the other
-models, attention pooling within visits, whose first runs exhausted the 10\,GB GPU slice, and the knowledge model,
-which needs the text embeddings) are in progress. With two seeds the standard deviations are indicative only; we
-read as real only differences that are several times larger than them.
+Table~\ref{tab:bench} and Figure~\ref{fig:dots} report 19 models on the corrected labels (570 labels, split into
+equal-size quartiles by the number of training samples that contain them). Each model was trained with seeds 42 and
+123; the label prior and the bag-of-codes model also with seed 7. Two implemented models are not part of this
+report: attention pooling within visits, whose runs exceeded the memory of the 10\,GB GPU slice (a memory-efficient
+version is in the repository but was not run), and the knowledge model, which needs the text-embedding step of
+Notebook 5. With two seeds the standard deviations are indicative only; we read as real only differences that are
+several times larger than them.
 
 \begin{table}[H]
 \centering\scriptsize
@@ -386,7 +387,7 @@ backbone's single block four times (\texttt{loop\_T4}) adds 0.6 points overall a
 (0.321). At equal compute, the looped block matches four distinct blocks (0.495 against 0.494) with a third of their
 parameters (3.1M against 10.2M). Layer loop and model loop are indistinguishable overall (0.495 and 0.495); the layer
 loop is higher on the rarest quartile (0.332 against 0.321), but the difference is less than twice the seed
-variation of the layer loop itself and needs the third seed before it can be read.
+variation of the layer loop itself and cannot be read with two seeds.
 
 \paragraph{Training on every exit is a mild regulariser.} The adaptive models, read out and trained after each block,
 are 0.2 to 0.8 points better at full depth than the same stacks trained on their last output only (for example
@@ -496,14 +497,14 @@ $\rightarrow$ GEM $\rightarrow$ multi-level CCS). (a) The 15 categories with the
 
 Two consequences follow. First, ``rare label'' and ``rare disease'' overlap only partially: a CCS label can be
 infrequent in MIMIC-IV without containing any rare disease, and a label that hosts hundreds of rare diseases
-can be frequent because a few common conditions share it. The join between these tables and the MIMIC-IV label
-frequencies is computed on the cluster (Notebook 4, Section 6) and will quantify this overlap. Second, the
+can be frequent because a few common conditions share it; Section~\ref{sec:rarecodes} quantifies this overlap on the MIMIC-IV
+diagnosis table. Second, the
 external knowledge that can be retrieved for a label is plentiful precisely for the residual categories: 235
 of the 274 hosting categories contain at least one rare disease with phenotype annotations, and 161 one with
-a gene association. This is the knowledge base used by the \texttt{knowledge\_rag\_readout} model.
+a gene association. This is the knowledge base built for the \texttt{knowledge\_rag\_readout} model.
 
 
-\subsection{Rare-disease codes in MIMIC-IV}
+\subsection{Rare-disease codes in MIMIC-IV}\label{sec:rarecodes}
 
 \paragraph{Rare-disease codes.} We call a diagnosis code a rare-disease code when Mondo marks it as
 \emph{equivalent} to a rare disease (exact cross-references only, ICD-10-CM and ICD-9). Under the broad
@@ -590,15 +591,17 @@ frequency, context and modality effects that observational labels confound.
 
 \section{Limitations}
 
-The benchmark results come from two seeds for most models; the third seed, attention pooling within visits and the
-knowledge model are still running, and so is the backbone on the original labels, so the size of the effect of
-the label correction is not yet measured. All models share one set of hyperparameters (width 256, dropout 0.5,
+The benchmark results come from two seeds per model, which is enough for the large effects we report but not for
+differences of about one point, such as layer loop against model loop on the rarest quartile. Attention pooling
+within visits and the knowledge model were not evaluated. The backbone was not retrained on the original labels
+under the benchmark protocol, so the effect of the label correction on model scores is not measured; the reference
+run on the original labels (Table~\ref{tab:nb2}) differs in training length and cannot be used for that comparison. All models share one set of hyperparameters (width 256, dropout 0.5,
 learning rate $10^{-3}$), tuned for none of them; a model that needs different settings is disadvantaged. Early
 stopping on sample-AUPRC favours frequent labels. The reference run comes from a single seed and was stopped by
 hand. The label definition (all next-visit codes)
 mixes recurrent and new diagnoses, so part of every model's score on frequent labels comes from recognising codes
 already in the history. Correcting the code mapping makes our numbers comparable across models but not with
-published ones, which use the original mapping; the backbone run on both label versions quantifies the gap. The
+published ones, which use the original mapping. The
 analyses of Section~\ref{sec:rare} that use MIMIC-IV records rely on an approximate cohort, and the label-space
 study depends on the cross-references curated in Mondo: a rare disease without an ICD-10-CM cross-reference may
 still be coded in MIMIC-IV under some category. Finally, MIMIC-IV comes from a single tertiary centre, and the rare
@@ -609,7 +612,7 @@ diseases seen there are those that lead to hospital admission.
 Code, notebooks and results are in the project repository. \nb{src/rarepred} contains data loading, the model zoo
 (\nb{zoo.py}), the benchmark runner (\nb{bench.py}) and the aggregation of results (\nb{aggregate.py});
 \nb{scripts/relabel\_gem.py} builds the corrected labels, \nb{scripts/benchmark.sbatch} runs the whole benchmark as a
-Slurm job array on the HubIA DGX, and Notebook 10 trains any missing run, aggregates the results and writes the
+Slurm job array on the HubIA DGX (\nb{scripts/run\_all.sh} resubmits runs that reach the time limit), \nb{scripts/aggregate\_benchmark.py} turns the result files into the tables and figures of Section~\ref{sec:results}, and Notebook 10 trains any missing run, aggregates the results and writes the
 tables of this report. The label-space analyses are in Notebooks 4 and 9. MIMIC-IV data, processed artifacts and
 checkpoints stay on the cluster. Every number in this report is traceable to \nb{results/measured\_results.json},
 to \nb{results/benchmark/} or to the saved outputs of a notebook.

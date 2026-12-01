@@ -35,7 +35,9 @@ local machine and are summarised in the report; they still need to be added unde
 
 ## Benchmark results so far (December 2026)
 
-Corrected labels, test set, mean over seeds 42 and 123 (`results/benchmark_summary.csv`, report Section 4):
+Final for this version of the report: 19 models, corrected labels, test set, mean over seeds 42 and 123
+(`results/benchmark_summary.csv`, report Section 4). Not evaluated: `transformer_setpool` (memory fix in the code, not
+rerun), `knowledge_rag_readout` (needs Notebook 5), the backbone on the original labels.
 
 | model | sample-AUPRC | rarest quartile | label-AUPRC, rarest quartile |
 |---|---|---|---|
