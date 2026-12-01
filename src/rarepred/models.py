@@ -27,6 +27,7 @@ import math
 
 import torch
 import torch.nn as nn
+from torch.utils.checkpoint import checkpoint
 
 try:
     from pyhealth.models import TransformerLayer
@@ -95,21 +96,37 @@ class SetPool(nn.Module):
         self.seed = nn.Parameter(torch.randn(1, 1, d) * 0.02)
         self.pma = nn.MultiheadAttention(d, heads, dropout=dropout, batch_first=True)
 
-    def forward(self, emb, code_mask):
-        B, T, L, d = emb.shape
-        x = emb.reshape(B * T, L, d)
-        m = code_mask.reshape(B * T, L) > 0
-        has = m.any(1)
-        kpm = ~m
-        kpm[~has, 0] = False                      # empty visit: attend to PAD (zero) slot
+    def _pool(self, x, kpm):
         h = self.ln1(x + self.sab(x, x, x, key_padding_mask=kpm, need_weights=False)[0])
         h = self.ln2(h + self.ff(h))
-        q = self.seed.expand(B * T, 1, d)
-        out = self.pma(q, h, h, key_padding_mask=kpm, need_weights=False)[0].squeeze(1)
-        out = out * has.unsqueeze(-1).float()
-        # keep the scale of Notebook 2's summed visit vectors (sum of ~n codes)
-        n = m.sum(1, keepdim=True).clamp(min=1).float()
-        return (out * n).reshape(B, T, d)
+        q = self.seed.expand(x.shape[0], 1, x.shape[2])
+        return self.pma(q, h, h, key_padding_mask=kpm, need_weights=False)[0].squeeze(1)
+
+    def forward(self, emb, code_mask, chunk=2048):
+        """Only non-empty visits are processed (padding visits are most of a B x T batch), the code axis is
+        trimmed to the longest visit, and visits go through in chunks with activation checkpointing during
+        training, so that memory stays within a 10 GB GPU slice. The result is identical to processing the
+        full B x T x L tensor at once."""
+        B, T, L, d = emb.shape
+        m = code_mask.reshape(B * T, L) > 0
+        has = m.any(1)
+        out = emb.new_zeros(B * T, d)
+        rows = has.nonzero(as_tuple=True)[0]
+        if rows.numel():
+            n_codes = m[rows].sum(1)
+            Lmax = int(n_codes.max())
+            x_all = emb.reshape(B * T, L, d)[rows, :Lmax]
+            kpm_all = ~m[rows, :Lmax]
+            pieces = []
+            for i in range(0, rows.numel(), chunk):
+                x, kpm = x_all[i:i + chunk], kpm_all[i:i + chunk]
+                if self.training and torch.is_grad_enabled():
+                    pieces.append(checkpoint(self._pool, x, kpm, use_reentrant=False))
+                else:
+                    pieces.append(self._pool(x, kpm))
+            # keep the scale of Notebook 2's summed visit vectors (sum of ~n codes)
+            out = out.index_copy(0, rows, torch.cat(pieces) * n_codes.unsqueeze(-1).float())
+        return out.reshape(B, T, d)
 
 
 # ---------------------------------------------------------------------------

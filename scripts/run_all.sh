@@ -45,6 +45,7 @@ for SEED in $SEEDS; do
   done
 done
 
+[ "${SKIP_ORIGINAL:-0}" = 1 ] && SEEDS=""     # e.g. a second instance that only fills in missing models
 for SEED in $SEEDS; do
   for PASS in $(seq 1 "$PASSES"); do
     [ -f "results/benchmark/original/transformer_s${SEED}.json" ] && break

@@ -21,5 +21,6 @@ read -r -a LIST <<< "${MODELS:-${ALL[*]}}"
 M=${LIST[$SLURM_ARRAY_TASK_ID]}
 echo "task $SLURM_ARRAY_TASK_ID -> $M | seed ${SEED:-42} | data ${PROCESSED:-processed_gemfix} | $(hostname)"
 nvidia-smi -L || true
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python scripts/benchmark.py --model "$M" --seed "${SEED:-42}" \
     --processed "${PROCESSED:-processed_gemfix}" --out "${OUT:-results/benchmark/gemfix}"
