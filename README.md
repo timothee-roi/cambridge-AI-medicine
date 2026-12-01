@@ -33,6 +33,21 @@ figures/, report/
 Hypothesis A (embedding corruption), C (classifier decoupling) and the first clustering notebook were run on a
 local machine and are summarised in the report; they still need to be added under `notebooks/`.
 
+## Benchmark results so far (December 2026)
+
+Corrected labels, test set, mean over seeds 42 and 123 (`results/benchmark_summary.csv`, report Section 4):
+
+| model | sample-AUPRC | rarest quartile | label-AUPRC, rarest quartile |
+|---|---|---|---|
+| `bag_of_codes` | 0.520 | 0.349 | 0.080 |
+| `gru` | 0.515 | 0.350 | 0.083 |
+| `transformer` (MedCo backbone) | 0.489 | 0.323 | 0.087 |
+| `transformer_pos_last` | 0.502 | **0.355** | **0.107** |
+| `loop_T4` / `layerloop_L2T2` / `modelloop_L2T2` | 0.495 / 0.495 / 0.495 | 0.321 / 0.332 / 0.321 | 0.090 / 0.085 / 0.087 |
+| `loop_T4_gate` (adaptive) | 0.503 | 0.322 | 0.081 |
+
+Aggregate again at any time with `python scripts/aggregate_benchmark.py` (reads the JSON files only).
+
 ## Status (November 2026)
 
 | experiment | notebook | status |

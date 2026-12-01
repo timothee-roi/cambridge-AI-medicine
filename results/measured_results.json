@@ -288,5 +288,9 @@
   },
   "mimic_code_audit": {
     "source": "notebooks/09_mimic_code_audit.ipynb, results/mimic_code_audit.json"
+  },
+  "benchmark": {
+    "source": "results/benchmark/gemfix/*.json (DGX, prod10 1g.10gb), aggregated by scripts/aggregate_benchmark.py into results/benchmark_summary.csv and report/tables/benchmark_*.tex",
+    "status_2026_12_01": "40 runs: 19 models x seeds 42,123 (+ seed 7 for label_prior, bag_of_codes); pending: seed 7, transformer_setpool (OOM fixed), knowledge_rag_readout, original-label backbone"
   }
 }

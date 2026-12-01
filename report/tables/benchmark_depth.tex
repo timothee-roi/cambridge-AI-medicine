@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+model & params & appl. & all & Q1 & adaptive all & adaptive Q1 & mean exit (Q1 / other)\\
+\midrule
+\texttt{deep\_L2} & 5.43M & 2 & 0.491 & 0.320 & -- & -- & --\\
+\texttt{deep\_L4} & 10.16M & 4 & 0.494 & 0.327 & -- & -- & --\\
+\texttt{loop\_T4} & 3.06M & 4 & 0.495 & 0.321 & -- & -- & --\\
+\texttt{layerloop\_L2T2} & 5.43M & 4 & 0.495 & 0.332 & -- & -- & --\\
+\texttt{modelloop\_L2T2} & 5.43M & 4 & 0.495 & 0.321 & -- & -- & --\\
+\texttt{deep\_L4\_adaptive} & 10.16M & 4 & 0.497 & 0.327 & 0.492 & 0.330 & 2.28 (1.88 / 2.31)\\
+\texttt{loop\_T4\_adaptive} & 3.06M & 4 & 0.500 & 0.321 & 0.494 & 0.322 & 2.99 (2.47 / 3.02)\\
+\texttt{loop\_T4\_gate} & 3.06M & 4 & 0.503 & 0.322 & 0.497 & 0.327 & 3.33 (2.91 / 3.35)\\
+\texttt{layerloop\_L2T2\_adaptive} & 5.43M & 4 & 0.497 & 0.325 & 0.492 & 0.326 & 2.55 (2.09 / 2.57)\\
+\texttt{modelloop\_L2T2\_adaptive} & 5.43M & 4 & 0.500 & 0.319 & 0.495 & 0.320 & 2.82 (2.34 / 2.84)\\
+\texttt{transformer} & 3.06M & 1 & 0.489 & 0.323 & -- & -- & --\\
+\bottomrule
+\end{tabular}

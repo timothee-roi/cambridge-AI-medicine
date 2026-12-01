@@ -1,0 +1,31 @@
+\begin{tabular}{llrrrrrrrr}
+\toprule
+family & model & all & Q1 & Q2 & Q3 & Q4 & Q4$-$Q1 & label Q1 & label Q4\\
+\midrule
+baseline & \texttt{label\_prior} & 0.257\,{\scriptsize$\pm$0.000} & 0.093\,{\scriptsize$\pm$0.000} & 0.059\,{\scriptsize$\pm$0.000} & 0.066\,{\scriptsize$\pm$0.000} & 0.308\,{\scriptsize$\pm$0.000} & 0.215\,{\scriptsize$\pm$0.000} & 0.000\,{\scriptsize$\pm$0.000} & 0.059\,{\scriptsize$\pm$0.000}\\
+ & \texttt{bag\_of\_codes} & 0.520\,{\scriptsize$\pm$0.000} & 0.349\,{\scriptsize$\pm$0.002} & 0.359\,{\scriptsize$\pm$0.003} & 0.425\,{\scriptsize$\pm$0.002} & 0.588\,{\scriptsize$\pm$0.001} & 0.239\,{\scriptsize$\pm$0.002} & 0.080\,{\scriptsize$\pm$0.001} & 0.371\,{\scriptsize$\pm$0.001}\\
+\midrule
+recurrent & \texttt{gru} & 0.515\,{\scriptsize$\pm$0.000} & 0.350\,{\scriptsize$\pm$0.005} & 0.344\,{\scriptsize$\pm$0.000} & 0.409\,{\scriptsize$\pm$0.001} & 0.584\,{\scriptsize$\pm$0.001} & 0.234\,{\scriptsize$\pm$0.005} & 0.083\,{\scriptsize$\pm$0.004} & 0.368\,{\scriptsize$\pm$0.001}\\
+ & \texttt{retain} & 0.505\,{\scriptsize$\pm$0.001} & 0.332\,{\scriptsize$\pm$0.021} & 0.334\,{\scriptsize$\pm$0.009} & 0.401\,{\scriptsize$\pm$0.007} & 0.577\,{\scriptsize$\pm$0.001} & 0.245\,{\scriptsize$\pm$0.020} & 0.085\,{\scriptsize$\pm$0.005} & 0.363\,{\scriptsize$\pm$0.003}\\
+\midrule
+transformer & \texttt{transformer} & 0.489\,{\scriptsize$\pm$0.001} & 0.323\,{\scriptsize$\pm$0.002} & 0.320\,{\scriptsize$\pm$0.002} & 0.381\,{\scriptsize$\pm$0.002} & 0.560\,{\scriptsize$\pm$0.001} & 0.237\,{\scriptsize$\pm$0.003} & 0.087\,{\scriptsize$\pm$0.001} & 0.337\,{\scriptsize$\pm$0.000}\\
+ & \texttt{transformer\_pos\_last} & 0.502\,{\scriptsize$\pm$0.001} & 0.355\,{\scriptsize$\pm$0.005} & 0.342\,{\scriptsize$\pm$0.002} & 0.402\,{\scriptsize$\pm$0.001} & 0.574\,{\scriptsize$\pm$0.001} & 0.218\,{\scriptsize$\pm$0.004} & 0.107\,{\scriptsize$\pm$0.001} & 0.357\,{\scriptsize$\pm$0.002}\\
+ & \texttt{transformer\_cross} & 0.510\,{\scriptsize$\pm$0.000} & 0.327\,{\scriptsize$\pm$0.012} & 0.331\,{\scriptsize$\pm$0.001} & 0.398\,{\scriptsize$\pm$0.001} & 0.580\,{\scriptsize$\pm$0.001} & 0.253\,{\scriptsize$\pm$0.011} & 0.094\,{\scriptsize$\pm$0.003} & 0.360\,{\scriptsize$\pm$0.000}\\
+ & \texttt{transformer\_logitadj} & 0.335\,{\scriptsize$\pm$0.006} & 0.283\,{\scriptsize$\pm$0.042} & 0.286\,{\scriptsize$\pm$0.033} & 0.355\,{\scriptsize$\pm$0.021} & 0.462\,{\scriptsize$\pm$0.010} & 0.179\,{\scriptsize$\pm$0.032} & 0.052\,{\scriptsize$\pm$0.039} & 0.327\,{\scriptsize$\pm$0.010}\\
+\midrule
+knowledge & \texttt{gram} & 0.488\,{\scriptsize$\pm$0.001} & 0.322\,{\scriptsize$\pm$0.002} & 0.310\,{\scriptsize$\pm$0.005} & 0.376\,{\scriptsize$\pm$0.001} & 0.559\,{\scriptsize$\pm$0.001} & 0.237\,{\scriptsize$\pm$0.003} & 0.084\,{\scriptsize$\pm$0.008} & 0.335\,{\scriptsize$\pm$0.001}\\
+\midrule
+deep & \texttt{deep\_L2} & 0.491\,{\scriptsize$\pm$0.001} & 0.320\,{\scriptsize$\pm$0.007} & 0.318\,{\scriptsize$\pm$0.003} & 0.379\,{\scriptsize$\pm$0.001} & 0.562\,{\scriptsize$\pm$0.000} & 0.242\,{\scriptsize$\pm$0.007} & 0.088\,{\scriptsize$\pm$0.002} & 0.339\,{\scriptsize$\pm$0.001}\\
+ & \texttt{deep\_L4} & 0.494\,{\scriptsize$\pm$0.000} & 0.327\,{\scriptsize$\pm$0.008} & 0.317\,{\scriptsize$\pm$0.001} & 0.380\,{\scriptsize$\pm$0.001} & 0.565\,{\scriptsize$\pm$0.001} & 0.237\,{\scriptsize$\pm$0.009} & 0.086\,{\scriptsize$\pm$0.002} & 0.341\,{\scriptsize$\pm$0.000}\\
+\midrule
+looped & \texttt{loop\_T4} & 0.495\,{\scriptsize$\pm$0.001} & 0.321\,{\scriptsize$\pm$0.002} & 0.318\,{\scriptsize$\pm$0.003} & 0.381\,{\scriptsize$\pm$0.002} & 0.566\,{\scriptsize$\pm$0.000} & 0.245\,{\scriptsize$\pm$0.001} & 0.090\,{\scriptsize$\pm$0.002} & 0.343\,{\scriptsize$\pm$0.001}\\
+ & \texttt{layerloop\_L2T2} & 0.495\,{\scriptsize$\pm$0.000} & 0.332\,{\scriptsize$\pm$0.007} & 0.320\,{\scriptsize$\pm$0.001} & 0.383\,{\scriptsize$\pm$0.002} & 0.566\,{\scriptsize$\pm$0.000} & 0.233\,{\scriptsize$\pm$0.007} & 0.085\,{\scriptsize$\pm$0.002} & 0.344\,{\scriptsize$\pm$0.001}\\
+ & \texttt{modelloop\_L2T2} & 0.495\,{\scriptsize$\pm$0.002} & 0.321\,{\scriptsize$\pm$0.004} & 0.317\,{\scriptsize$\pm$0.000} & 0.383\,{\scriptsize$\pm$0.001} & 0.566\,{\scriptsize$\pm$0.002} & 0.246\,{\scriptsize$\pm$0.002} & 0.087\,{\scriptsize$\pm$0.000} & 0.344\,{\scriptsize$\pm$0.000}\\
+\midrule
+adaptive & \texttt{deep\_L4\_adaptive} & 0.497\,{\scriptsize$\pm$0.000} & 0.327\,{\scriptsize$\pm$0.000} & 0.315\,{\scriptsize$\pm$0.003} & 0.385\,{\scriptsize$\pm$0.001} & 0.567\,{\scriptsize$\pm$0.000} & 0.240\,{\scriptsize$\pm$0.000} & 0.095\,{\scriptsize$\pm$0.001} & 0.344\,{\scriptsize$\pm$0.000}\\
+ & \texttt{loop\_T4\_adaptive} & 0.500\,{\scriptsize$\pm$0.001} & 0.321\,{\scriptsize$\pm$0.000} & 0.321\,{\scriptsize$\pm$0.001} & 0.384\,{\scriptsize$\pm$0.001} & 0.570\,{\scriptsize$\pm$0.000} & 0.249\,{\scriptsize$\pm$0.000} & 0.082\,{\scriptsize$\pm$0.003} & 0.345\,{\scriptsize$\pm$0.000}\\
+ & \texttt{loop\_T4\_gate} & 0.503\,{\scriptsize$\pm$0.000} & 0.322\,{\scriptsize$\pm$0.002} & 0.324\,{\scriptsize$\pm$0.000} & 0.390\,{\scriptsize$\pm$0.000} & 0.572\,{\scriptsize$\pm$0.000} & 0.250\,{\scriptsize$\pm$0.003} & 0.081\,{\scriptsize$\pm$0.011} & 0.346\,{\scriptsize$\pm$0.001}\\
+ & \texttt{layerloop\_L2T2\_adaptive} & 0.497\,{\scriptsize$\pm$0.001} & 0.325\,{\scriptsize$\pm$0.009} & 0.318\,{\scriptsize$\pm$0.000} & 0.384\,{\scriptsize$\pm$0.003} & 0.567\,{\scriptsize$\pm$0.000} & 0.241\,{\scriptsize$\pm$0.009} & 0.089\,{\scriptsize$\pm$0.002} & 0.344\,{\scriptsize$\pm$0.000}\\
+ & \texttt{modelloop\_L2T2\_adaptive} & 0.500\,{\scriptsize$\pm$0.001} & 0.319\,{\scriptsize$\pm$0.003} & 0.319\,{\scriptsize$\pm$0.000} & 0.386\,{\scriptsize$\pm$0.001} & 0.570\,{\scriptsize$\pm$0.001} & 0.251\,{\scriptsize$\pm$0.004} & 0.083\,{\scriptsize$\pm$0.002} & 0.346\,{\scriptsize$\pm$0.000}\\
+\bottomrule
+\end{tabular}
